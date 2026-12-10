@@ -51,9 +51,9 @@ Before(async function ({ pickle }) {
 
     let browserType;
 
-    const launchOptions = {
-        headless: false
-    };
+   const launchOptions = {
+    headless: process.env.CI === 'true' ? true : false
+};
 
     // Microsoft Edge support
     if (browserName === 'edge') {
