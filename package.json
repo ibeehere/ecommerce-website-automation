@@ -1,0 +1,20 @@
+{
+  "name": "ecommerce-automation",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+     "test": "cucumber-js features/login.feature --parallel 2 --format html:reports/cucumber-report.html",
+  "test:smoke": "cucumber-js features/login.feature --tags \"@smoke\"",
+  "test:regression": "cucumber-js features/login.feature --tags \"@regression\"",
+  "test:cart": "cucumber-js features/login.feature --tags \"@cart\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "cucumber-html-reporter": "^5.5.1",
+    "playwright": "^1.65.1"
+  }
+}
