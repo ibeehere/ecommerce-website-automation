@@ -12,7 +12,7 @@ const validUsers = [
 
 (async () => {
     const browser = await chromium.launch({
-        headless: false
+        headless: process.env.CI === 'true'
     });
 
     try {
@@ -32,8 +32,17 @@ const validUsers = [
                     user.password
                 );
 
-                await page.waitForURL('**/inventory.html');
+                // Wait until login completes
+                await page.waitForURL('**/inventory.html', {
+                    timeout: 60000
+                });
 
+                await page.locator('.title').waitFor({
+                    state: 'visible',
+                    timeout: 60000
+                });
+
+                // Verify successful login
                 const pageTitle = await page.locator('.title').innerText();
 
                 if (pageTitle !== 'Products') {
@@ -42,20 +51,64 @@ const validUsers = [
                     );
                 }
 
+                // Save browser session
+                const sessionPath = `auth/${user.username}.json`;
+
                 await context.storageState({
-                    path: `auth/${user.username}.json`
+                    path: sessionPath
                 });
 
-                console.log(
-                    `Authentication saved for ${user.username}`
+                console.log(`Session saved: ${sessionPath}`);
+
+                // Verify saved session in a NEW context
+                const verificationContext = await browser.newContext({
+                    storageState: sessionPath
+                });
+
+                const verificationPage =
+                    await verificationContext.newPage();
+
+                await verificationPage.goto(
+                    `${baseUrl}inventory.html`
                 );
+
+                const verificationUrl = verificationPage.url();
+
+                const verificationTitle =
+                    await verificationPage.locator('.title').innerText()
+                        .catch(() => '');
+
+                console.log(
+                    `Verification URL for ${user.username}:`,
+                    verificationUrl
+                );
+
+                console.log(
+                    `Verification title for ${user.username}:`,
+                    verificationTitle
+                );
+
+                if (
+                    !verificationUrl.includes('inventory.html') ||
+                    verificationTitle !== 'Products'
+                ) {
+                    throw new Error(
+                        `Saved session verification failed for ${user.username}`
+                    );
+                }
+
+                console.log(
+                    `Saved session verified for ${user.username}`
+                );
+
+                await verificationContext.close();
 
             } finally {
                 await context.close();
             }
         }
 
-        console.log('All authentication sessions generated!');
+        console.log('All authentication sessions generated and verified!');
 
     } finally {
         await browser.close();

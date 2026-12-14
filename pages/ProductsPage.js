@@ -11,6 +11,11 @@ class ProductsPage {
     }
 
     async getPageTitle() {
+        await this.pageTitle.waitFor({
+            state: 'visible',
+            timeout: 15000
+        });
+
         return await this.pageTitle.innerText();
     }
 
@@ -23,14 +28,14 @@ class ProductsPage {
     }
 
     async getCartCount() {
-    const badge = this.page.locator('.shopping_cart_badge');
+        const badge = this.page.locator('.shopping_cart_badge');
 
-    if (await badge.count() === 0) {
-        return '0';
+        if (await badge.count() === 0) {
+            return '0';
+        }
+
+        return await badge.innerText();
     }
-
-    return await badge.innerText();
-}
 }
 
 module.exports = ProductsPage;

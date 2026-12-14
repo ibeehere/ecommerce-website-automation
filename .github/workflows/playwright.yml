@@ -1,3 +1,4 @@
+
 name: Playwright Automation Tests
 
 on:
@@ -26,6 +27,12 @@ jobs:
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+
+      - name: Create reports directory
+        run: mkdir -p reports
+
+      - name: Generate authentication sessions
+        run: node auth/setup.js
 
       - name: Run automation tests
         run: npm test

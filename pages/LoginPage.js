@@ -1,5 +1,6 @@
 
-const ErrorHandler = require('../utils/errorhandler');
+const ErrorHandler = require('../utils/errorHandler')
+
 
 class LoginPage {
     constructor(page) {

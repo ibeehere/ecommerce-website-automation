@@ -1,5 +1,6 @@
 
 const { Given, When, Then } = require('@cucumber/cucumber');
+
 const users = require('../../test-data/users');
 const Assertions = require('../../utils/assertions');
 
@@ -7,9 +8,12 @@ Given('the user is on the login page', function () {
     console.log('User is on the login page');
 });
 
-When('the user logs in with username {string} and password {string}', async function (username, password) {
-    await this.loginPage.login(username, password);
-});
+When(
+    'the user logs in with username {string} and password {string}',
+    async function (username, password) {
+        await this.loginPage.login(username, password);
+    }
+);
 
 When('the user logs in as a valid user', async function () {
     await this.loginPage.login(
@@ -41,6 +45,7 @@ Then('the login result should be {string}', async function (result) {
             'Products',
             'Login should succeed and display Products page'
         );
+
     } else if (result === 'failure') {
         const errorMessage = await this.page
             .locator('[data-test="error"]')
@@ -77,9 +82,16 @@ Then('the cart should be empty', async function () {
 Given('the user is already authenticated', async function () {
     const currentUrl = this.page.url();
 
-    if (!currentUrl.includes('inventory.html')) {
+    const pageContent = await this.page.locator('body').innerText();
+
+    if (
+        !currentUrl.includes('inventory.html') ||
+        !pageContent.includes('Products')
+    ) {
         throw new Error(
-            `User is not authenticated. Current URL: ${currentUrl}`
+            `Authentication failed.
+Current URL: ${currentUrl}
+Page content: ${pageContent}`
         );
     }
 });
